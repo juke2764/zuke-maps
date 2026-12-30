@@ -9,23 +9,17 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #141c24;
+    background: #1b2632;
     font-family: 'Noto Sans KR', -apple-system, sans-serif;
     color: #f6f2e9;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 16px;
+    margin: 0;
+    padding: 0;
   }
   .atlas-shell {
     width: 100%;
-    max-width: 960px;
+    max-width: 100%;
     background: #1b2632;
-    border: 1.5px solid #c49a45;
-    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   }
   .atlas-header {
     background: linear-gradient(135deg, #152230 0%, #1f3a44 100%);
@@ -88,20 +82,12 @@
     filter: sepia(22%) saturate(85%) contrast(104%) brightness(95%);
   }
 
-  /* 좌측 하단 실시간 사료 카드 */
+  /* 실시간 사료 카드 (PC: 지도 하단 고정 바, 모바일: 지도 아래 자연 스택) */
   .narrative-hud {
-    position: absolute;
-    left: 14px;
-    bottom: 14px;
-    z-index: 500;
-    max-width: 370px;
-    background: rgba(20, 31, 43, 0.92);
-    border: 1px solid rgba(196, 154, 69, 0.7);
+    background: #162330;
+    border-top: 1px solid rgba(196, 154, 69, 0.55);
     border-left: 4px solid #c49a45;
-    border-radius: 8px;
-    padding: 12px 15px;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    padding: 12px 18px;
   }
   .narrative-hud .step-badge {
     display: inline-block;
@@ -253,9 +239,26 @@
   .leaflet-popup-tip { background: #1b2632; }
 
   @media (max-width: 640px) {
-    .map-stage { height: 420px; }
-    .narrative-hud { max-width: calc(100% - 28px); padding: 10px 12px; }
-    .atlas-title-wrap .title { font-size: 17px; }
+    body { padding: 0; background: #1b2632; align-items: flex-start; }
+    .atlas-shell { border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; }
+    .atlas-header { padding: 12px 14px; }
+    .atlas-title-wrap .title { font-size: 16px; }
+    .score-box { min-width: 82px; padding: 5px 8px; }
+    .score-box .val { font-size: 15px; }
+    .map-stage { height: 320px; }
+    .legend-box { display: none; }
+    .narrative-hud {
+      position: static;
+      max-width: 100%;
+      border-radius: 0;
+      border: 0;
+      border-top: 1px solid rgba(196, 154, 69, 0.45);
+      border-left: 4px solid #c49a45;
+      box-shadow: none;
+      padding: 12px 14px;
+    }
+    .controls-bar { padding: 10px 12px; gap: 8px; }
+    button { padding: 6px 10px; font-size: 12px; }
   }
 </style>
 </head>
@@ -289,14 +292,14 @@
       <div class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> 4차 출동 (8~9월 · 부산포 대첩)</div>
     </div>
 
-    <div class="narrative-hud" id="hud">
-      <div class="step-badge" id="hud-badge">출동 대기 · 전라좌수영</div>
-      <div class="hud-title" id="hud-title">1592년 5월 4일, 여수 출항 직전</div>
-      <div class="hud-desc" id="hud-desc">부산진·동래성 함락과 한양 실함의 비보 속, 전라좌수사 이순신은 판옥선 24척을 이끌고 경상도 해역으로 첫 출정을 결단합니다. 아래 [재생] 버튼을 눌러 남해 제해권 장악 과정을 확인하세요.</div>
-      <div class="hud-source" id="hud-source">출처: 《임진장초》 · 《난중일기》 · 《선조실록》</div>
-    </div>
-
     <div class="watermark">&copy; zuke.kr</div>
+  </div>
+
+  <div class="narrative-hud" id="hud">
+    <div class="step-badge" id="hud-badge">출동 대기 · 전라좌수영</div>
+    <div class="hud-title" id="hud-title">1592년 5월 4일, 여수 출항 직전</div>
+    <div class="hud-desc" id="hud-desc">부산진·동래성 함락과 한양 실함의 비보 속, 전라좌수사 이순신은 판옥선 24척을 이끌고 경상도 해역으로 첫 출정을 결단합니다. 아래 [재생] 버튼을 눌러 남해 제해권 장악 과정을 확인하세요.</div>
+    <div class="hud-source" id="hud-source">출처: 《임진장초》 · 《난중일기》 · 《선조실록》</div>
   </div>
 
   <div class="controls-bar">
@@ -320,10 +323,11 @@
 // 1. 지도 초기화 (남해안 중심)
 const map = L.map('map', {
   center: [34.86, 128.35],
-  zoom: 9,
+  zoom: window.innerWidth <= 640 ? 8 : 9,
   minZoom: 7,
   maxZoom: 12,
-  zoomControl: true
+  zoomControl: true,
+  scrollWheelZoom: false
 });
 
 // 고지도 음영 지형 타일 (Esri World Shaded Relief — 100% 무료, API 키 불필요)
