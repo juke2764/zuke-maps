@@ -521,7 +521,7 @@ function stepLoop() {
     drawnLayers.push(activePolyline);
   }
 
-  segProgress += 0.018 * speedMult;
+  segProgress += 0.008 * speedMult;
   if (segProgress >= 1) {
     segProgress = 1;
   }
@@ -548,7 +548,7 @@ function stepLoop() {
     segProgress = 0;
     activePolyline = null;
     curSegIdx++;
-    pauseCountdown = 55; // 도착 후 사료 읽을 짧은 멈춤
+    pauseCountdown = 130; // 도착 후 사료 읽을 여유 있는 멈춤
 
     if (curSegIdx >= camp.stops.length - 1) {
       // 이번 출동 완료
@@ -564,7 +564,7 @@ function stepLoop() {
         return;
       } else {
         curCampIdx++;
-        pauseCountdown = 80;
+        pauseCountdown = 170;
       }
     }
   }
